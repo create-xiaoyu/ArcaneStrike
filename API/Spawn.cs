@@ -4,7 +4,6 @@ using MEC;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-
 using Light = Exiled.API.Features.Toys.Light;
 
 namespace ArcaneStrike.API
@@ -48,10 +47,8 @@ namespace ArcaneStrike.API
                 config.MagicArrayPositionY,
                 config.MagicArrayPositionZ);
 
-            // The first seal is intentionally fixed at the coordinates requested for the charge-up scene.
             Vector3 chargeCenter = new Vector3(21f, 291f, -42f);
 
-            // Stage 1: create and unfold the small charging seal for five seconds.
             List<Primitive> chargePentagram = ArcaneStrikeAPI.GenPentagram(
                 chargeCenter.x,
                 chargeCenter.y,
@@ -91,7 +88,6 @@ namespace ArcaneStrike.API
 
             Animation.RunRotateAnimation(chargeSeal, 20f);
 
-            // Stage 2: grow a sphere, carry it and the light to the main array, then emit a shock wave.
             Primitive sphere = Primitive.Create(
                 PrimitiveType.Sphere,
                 PrimitiveFlags.Visible,
@@ -130,7 +126,6 @@ namespace ArcaneStrike.API
             DestroyTemporary(sphere);
             DestroyTemporary(chargeSeal);
 
-            // Wait three seconds after the impact before opening the main pentagram.
             yield return Timing.WaitForSeconds(3f);
 
             if (!isDeploymentRunning)
@@ -138,7 +133,6 @@ namespace ArcaneStrike.API
                 yield break;
             }
 
-            // Stage 3: unfold the main pentagram and create its two lights.
             List<Primitive> pentagram = ArcaneStrikeAPI.GenPentagram(
                 arrayCenter.x,
                 arrayCenter.y,
@@ -180,7 +174,6 @@ namespace ArcaneStrike.API
 
             Animation.RunRotateAnimation(pentagram, 10f);
 
-            // Stage 4: unfold the large outer ring after the pentagram completes.
             List<Primitive> outerCircle = ArcaneStrikeAPI.GenCircle(
                 arrayCenter.x,
                 arrayCenter.y,
@@ -199,7 +192,6 @@ namespace ArcaneStrike.API
                 yield break;
             }
 
-            // Stage 5: unfold the hexagram and its inner ring in two seconds.
             List<Primitive> hexagram = ArcaneStrikeAPI.GenHexagram(
                 arrayCenter.x,
                 arrayCenter.y,
@@ -234,7 +226,6 @@ namespace ArcaneStrike.API
 
             Animation.RunRotateAnimation(hexagram, -9f);
 
-            // Stage 6: the four satellite arrays begin at radius 40 and converge to radius 28.
             List<SatelliteFormation> satellites = CreateSatelliteFormations(arrayCenter, config);
             List<CoroutineHandle> approachHandles = new List<CoroutineHandle>(satellites.Count);
 
@@ -270,7 +261,6 @@ namespace ArcaneStrike.API
 
             Animation.RunLightOrbitAnimation(satelliteLights, 20f, arrayCenter);
 
-            // Stage 7: reveal one rune ring every three seconds; each reveal itself takes one second.
             float[] runeScales = { 4f, 5f, 6f, 7f };
 
             for (int i = 0; i < runeScales.Length; i++)
@@ -297,7 +287,6 @@ namespace ArcaneStrike.API
 
                 if (i < runeScales.Length - 1)
                 {
-                    // One second reveal + two seconds pause = three seconds between ring starts.
                     yield return Timing.WaitForSeconds(2f);
 
                     if (!isDeploymentRunning)
@@ -307,8 +296,6 @@ namespace ArcaneStrike.API
                 }
             }
 
-            // Strike sequence: charge at the array, fire a beam, build the ground impact,
-            // emit the final shock wave, and collapse the entire formation.
             yield return Timing.WaitForSeconds(5f);
 
             if (!isDeploymentRunning)
@@ -325,7 +312,6 @@ namespace ArcaneStrike.API
                     strikeSphereScale,
                     5f));
 
-            // Start the beam half a second before the five-second sphere charge completes.
             yield return Timing.WaitForSeconds(4.5f);
 
             if (!isDeploymentRunning)
@@ -387,8 +373,6 @@ namespace ArcaneStrike.API
                 yield break;
             }
 
-            // Keep the beam connected to the ground during the impact buildup. It disappears
-            // only when the ground sphere releases its shock wave.
             DestroyTemporary(beam);
 
             yield return Timing.WaitUntilDone(

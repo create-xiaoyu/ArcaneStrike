@@ -104,11 +104,13 @@
     <Compile Include="API\Spawn.cs" />
     <Compile Include="ArcaneStrikeCommand.cs" />
     <Compile Include="Config.cs" />
+    <Compile Include="Events\ServerEvents.cs" />
     <Compile Include="MainClass.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

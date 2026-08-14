@@ -266,19 +266,12 @@ namespace ArcaneStrike.API
 
             float halfWidth = lineWidth * 0.5f;
 
-            // 用多少条边来近似这个圆，最少 3 条
             int sides = Mathf.Clamp(segments, 3, 360);
 
-            // 每条边对应的圆心角，也就是相邻两条边在接头处的转折角，它的一半后面反复要用
             float halfTurn = (360f / sides) * 0.5f * Mathf.Deg2Rad;
 
-            // 接头处两条边的夹角是 180 - 转折角，半角 = 90 - 转折角 / 2，只要边数 >= 4 这个半角就 >= 45 度。
-            // 这种平缓的接头可以直接延长到完美斜接点而不会出头（星形那种 36 / 60 度的尖角才需要分层补尖），
-            // 所以每条边两端各延长 半线宽 * tan(转折角 / 2) 就严丝合缝了。
-            // 边数为 3 时接头变成 60 度尖角，此时改用不出头的最大延长量 半线宽 * cot(转折角 / 2)。
             float extend = halfWidth * Mathf.Min(Mathf.Tan(halfTurn), 1f / Mathf.Tan(halfTurn));
 
-            // 斜接点落在顶点外侧 半线宽 / cos(转折角 / 2) 处，扣掉这一截，圆环最外缘才正好落在 width * scale 上
             float radius = (width * scale) - (halfWidth / Mathf.Cos(halfTurn));
 
             Vector3[] points = new Vector3[sides];
@@ -290,7 +283,6 @@ namespace ArcaneStrike.API
                 points[i] = position + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
             }
 
-            // 圆就是首尾相接的正多边形，依次连相邻的两个顶点
             for (int i = 0; i < sides; i++)
             {
                 Vector3 start = points[i];

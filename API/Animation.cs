@@ -11,10 +11,6 @@ namespace ArcaneStrike.API
     {
         private static readonly List<CoroutineHandle> persistentAnimationHandles = new List<CoroutineHandle>();
 
-        /// <summary>
-        /// Stops all persistent rotation, orbit, and rune animations started by this class.
-        /// Finite transition coroutines are not registered here.
-        /// </summary>
         public static void StopPersistentAnimations()
         {
             if (persistentAnimationHandles.Count == 0)
@@ -32,11 +28,6 @@ namespace ArcaneStrike.API
             persistentAnimationHandles.Add(Timing.RunCoroutine(coroutine));
         }
 
-        /// <summary>
-        /// 使一组 Primitive 围绕其共同中心在水平面上持续自转。
-        /// </summary>
-        /// <param name="primitives">组成同一个图形的 Primitive。</param>
-        /// <param name="speed">旋转速度，单位为度/秒；负值表示反向旋转。</param>
         public static void RunRotateAnimation(List<Primitive> primitives, float speed)
         {
             if (primitives == null)
@@ -167,13 +158,6 @@ namespace ArcaneStrike.API
             RegisterPersistentAnimation(Rotate(parts, initialOffsets, initialRotations, pos, speed));
         }
 
-        /// <summary>
-        /// 使一组 Primitive 在自转的同时围绕指定坐标公转。
-        /// </summary>
-        /// <param name="primitives">组成同一个图形的 Primitive。</param>
-        /// <param name="orbitSpeed">公转速度，单位为度/秒。</param>
-        /// <param name="selfRotateSpeed">自转速度，单位为度/秒。</param>
-        /// <param name="pos">公转中心的世界坐标。</param>
         public static void RunRotateAnimation(
             List<Primitive> primitives,
             float orbitSpeed,
@@ -283,15 +267,6 @@ namespace ArcaneStrike.API
             }
         }
 
-        /// <summary>
-        /// Runs the rune-ring effect with orbiting and random vertical drifting.
-        /// All updates stay on the game thread; concurrency means multiple rune states, not OS threads.
-        /// </summary>
-        /// <param name="primitives">The strokes returned by GenRunes.</param>
-        /// <param name="orbitSpeed">Orbit speed in degrees per second.</param>
-        /// <param name="orbitCenter">The orbit center in world coordinates.</param>
-        /// <param name="maxFloatHeight">Maximum positive and negative Y offset.</param>
-        /// <param name="concurrentFloating">Target number of simultaneously floating runes; zero selects automatically.</param>
         public static void RunRuneAnimation(List<Primitive> primitives, float orbitSpeed, Vector3 orbitCenter, float maxFloatHeight = 1f, int concurrentFloating = 0)
         {
             if (primitives == null)
@@ -390,8 +365,6 @@ namespace ArcaneStrike.API
                     }
                 }
 
-                // Fill every available slot immediately. The old scheduler started only one rune every
-                // 0.12-0.4 seconds, so this parameter acted merely as a ceiling and was rarely reached.
                 while (floatingCount < concurrentFloating)
                 {
                     RuneAnimationState rune = PickRandomRune(runes);
@@ -487,7 +460,6 @@ namespace ArcaneStrike.API
                 {
                     candidateCount++;
 
-                    // Reservoir sampling: uniformly choose without allocating a temporary list.
                     if (Random.Range(0, candidateCount) == 0)
                     {
                         selected = rune;
@@ -544,14 +516,6 @@ namespace ArcaneStrike.API
                 return false;
             }
         }
-
-        /// <summary>
-        /// Makes a group of lights orbit around a world-space point.
-        /// </summary>
-        /// <param name="lights">The lights to animate.</param>
-        /// <param name="speed">Orbit speed in degrees per second.</param>
-        /// <param name="orbitCenter">The orbit center in world coordinates.</param>
-        /// <param name="axis">The world-space rotation axis.</param>
         public static void RunLightOrbitAnimation(
             List<Light> lights,
             float speed,
@@ -606,9 +570,6 @@ namespace ArcaneStrike.API
                 axis.normalized));
         }
 
-        /// <summary>
-        /// Makes lights orbit around the Y axis of a world-space point.
-        /// </summary>
         public static void RunLightOrbitAnimation(List<Light> lights, float speed, Vector3 orbitCenter)
         {
             RunLightOrbitAnimation(lights, speed, orbitCenter, Vector3.up);
@@ -652,10 +613,6 @@ namespace ArcaneStrike.API
                 yield return Timing.WaitForOneFrame;
             }
         }
-
-        /// <summary>
-        /// Scales a composite primitive model out from a point while optionally rotating it.
-        /// </summary>
         public static IEnumerator<float> ScaleInPrimitives(
             List<Primitive> primitives,
             Vector3 center,
@@ -740,10 +697,6 @@ namespace ArcaneStrike.API
                 yield return Timing.WaitForOneFrame;
             }
         }
-
-        /// <summary>
-        /// Scales one primitive between two sizes.
-        /// </summary>
         public static IEnumerator<float> ScalePrimitive(
             Primitive primitive,
             Vector3 fromScale,
@@ -777,9 +730,6 @@ namespace ArcaneStrike.API
             }
         }
 
-        /// <summary>
-        /// Moves a primitive and light by the same world-space displacement.
-        /// </summary>
         public static IEnumerator<float> MovePrimitiveWithLight(
             Primitive primitive,
             Light light,
@@ -825,10 +775,6 @@ namespace ArcaneStrike.API
                 yield return Timing.WaitForOneFrame;
             }
         }
-
-        /// <summary>
-        /// Moves a light between two world positions.
-        /// </summary>
         public static IEnumerator<float> MoveLight(Light light, Vector3 targetPosition, float duration)
         {
             if (light == null || light.AdminToyBase == null)
@@ -858,9 +804,6 @@ namespace ArcaneStrike.API
             }
         }
 
-        /// <summary>
-        /// Extends a vertical cylinder from a fixed top point down to a target Y coordinate.
-        /// </summary>
         public static IEnumerator<float> ExtendBeamDown(
             Primitive beam,
             Vector3 topPosition,
@@ -881,7 +824,6 @@ namespace ArcaneStrike.API
 
             beam.MovementSmoothing = 60;
             beam.Position = topPosition - (Vector3.up * (startHeight * 0.5f));
-            // Unity's built-in cylinder mesh is two units tall, so Y scale is half the desired height.
             beam.Scale = new Vector3(width, startHeight * 0.5f, width);
             beam.Spawn();
 
@@ -904,10 +846,6 @@ namespace ArcaneStrike.API
                 yield return Timing.WaitForOneFrame;
             }
         }
-
-        /// <summary>
-        /// Collapses all primitives toward a point while shrinking them to almost zero.
-        /// </summary>
         public static IEnumerator<float> CollapsePrimitives(
             List<Primitive> primitives,
             Vector3 collapseCenter,
@@ -980,9 +918,6 @@ namespace ArcaneStrike.API
             }
         }
 
-        /// <summary>
-        /// Moves lights toward a point while reducing their range and intensity to zero.
-        /// </summary>
         public static IEnumerator<float> CollapseLights(
             List<Light> lights,
             Vector3 collapseCenter,
@@ -1054,10 +989,6 @@ namespace ArcaneStrike.API
                 yield return Timing.WaitForOneFrame;
             }
         }
-
-        /// <summary>
-        /// Moves a satellite formation from its initial radius to a target radius while orbiting and spinning.
-        /// </summary>
         public static IEnumerator<float> ApproachFormation(
             List<Primitive> primitives,
             Light light,
