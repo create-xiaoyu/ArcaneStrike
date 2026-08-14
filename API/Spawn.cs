@@ -39,35 +39,35 @@ namespace ArcaneStrike.API
                 100
                 );
 
-            List<Primitive> runes1 = ArcaneStrikeAPI.GenRunes(
-                MainClass.Instance.Config.MagicArrayPositionX,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ,
-                3.6f * MainClass.Instance.Config.MagicArrayScale,
-                ((float)Math.Round(MainClass.Instance.Config.MagicArrayLineWidth / 2f, 2)),
-                MainClass.Instance.Config.MagicArrayLineThickness,
-                100
-                );
+            //List<Primitive> runes1 = ArcaneStrikeAPI.GenRunes(
+            //    MainClass.Instance.Config.MagicArrayPositionX,
+            //    MainClass.Instance.Config.MagicArrayPositionY,
+            //    MainClass.Instance.Config.MagicArrayPositionZ,
+            //    3.6f * MainClass.Instance.Config.MagicArrayScale,
+            //    ((float)Math.Round(MainClass.Instance.Config.MagicArrayLineWidth / 2f, 2)),
+            //    MainClass.Instance.Config.MagicArrayLineThickness,
+            //    100
+            //    );
 
-            List<Primitive> runes2 = ArcaneStrikeAPI.GenRunes(
-                MainClass.Instance.Config.MagicArrayPositionX,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ,
-                3.7f * MainClass.Instance.Config.MagicArrayScale,
-                ((float)Math.Round(MainClass.Instance.Config.MagicArrayLineWidth / 2f, 2)),
-                MainClass.Instance.Config.MagicArrayLineThickness,
-                100
-                );
+            //List<Primitive> runes2 = ArcaneStrikeAPI.GenRunes(
+            //    MainClass.Instance.Config.MagicArrayPositionX,
+            //    MainClass.Instance.Config.MagicArrayPositionY,
+            //    MainClass.Instance.Config.MagicArrayPositionZ,
+            //    3.7f * MainClass.Instance.Config.MagicArrayScale,
+            //    ((float)Math.Round(MainClass.Instance.Config.MagicArrayLineWidth / 2f, 2)),
+            //    MainClass.Instance.Config.MagicArrayLineThickness,
+            //    100
+            //    );
 
-            List<Primitive> runes3 = ArcaneStrikeAPI.GenRunes(
-                MainClass.Instance.Config.MagicArrayPositionX,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ,
-                3.8f * MainClass.Instance.Config.MagicArrayScale,
-                ((float)Math.Round(MainClass.Instance.Config.MagicArrayLineWidth / 2f, 2)),
-                MainClass.Instance.Config.MagicArrayLineThickness,
-                100
-                );
+            //List<Primitive> runes3 = ArcaneStrikeAPI.GenRunes(
+            //    MainClass.Instance.Config.MagicArrayPositionX,
+            //    MainClass.Instance.Config.MagicArrayPositionY,
+            //    MainClass.Instance.Config.MagicArrayPositionZ,
+            //    3.8f * MainClass.Instance.Config.MagicArrayScale,
+            //    ((float)Math.Round(MainClass.Instance.Config.MagicArrayLineWidth / 2f, 2)),
+            //    MainClass.Instance.Config.MagicArrayLineThickness,
+            //    100
+            //    );
 
             // 创建下方光源
             Light DownLight = ArcaneStrikeAPI.GenLight(
@@ -88,6 +88,9 @@ namespace ArcaneStrike.API
                 MainClass.Instance.Config.LightsRange,
                 MainClass.Instance.Config.LightsIntensity
                 );
+
+            Animation.RunRotateAnimation(pentagram, 10f);
+            Animation.RunRotateAnimation(hexagram, -9f);
         }
 
         public static void GenOutsideMagicArray()
@@ -178,55 +181,55 @@ namespace ArcaneStrike.API
                 100
                 );
 
-            ArcaneStrikeAPI.GenRunes(
-                MainClass.Instance.Config.MagicArrayPositionX + 20,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ,
-                3.6f * MainClass.Instance.Config.MagicArrayScale,
-                ((float)Math.Round(MainClass.Instance.Config.MagicArrayLineWidth / 2f, 2)),
-                MainClass.Instance.Config.MagicArrayLineThickness,
-                100
-                );
+            //ArcaneStrikeAPI.GenRunes(
+            //    MainClass.Instance.Config.MagicArrayPositionX + 20,
+            //    MainClass.Instance.Config.MagicArrayPositionY,
+            //    MainClass.Instance.Config.MagicArrayPositionZ,
+            //    3.6f * MainClass.Instance.Config.MagicArrayScale,
+            //    ((float)Math.Round(MainClass.Instance.Config.MagicArrayLineWidth / 2f, 2)),
+            //    MainClass.Instance.Config.MagicArrayLineThickness,
+            //    100
+            //    );
 
-            ArcaneStrikeAPI.GenRunes(
-                MainClass.Instance.Config.MagicArrayPositionX - 20,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ,
-                3.7f * MainClass.Instance.Config.MagicArrayScale,
-                ((float)Math.Round(MainClass.Instance.Config.MagicArrayLineWidth / 2f, 2)),
-                MainClass.Instance.Config.MagicArrayLineThickness,
-                100
-                );
+            //ArcaneStrikeAPI.GenRunes(
+            //    MainClass.Instance.Config.MagicArrayPositionX - 20,
+            //    MainClass.Instance.Config.MagicArrayPositionY,
+            //    MainClass.Instance.Config.MagicArrayPositionZ,
+            //    3.7f * MainClass.Instance.Config.MagicArrayScale,
+            //    ((float)Math.Round(MainClass.Instance.Config.MagicArrayLineWidth / 2f, 2)),
+            //    MainClass.Instance.Config.MagicArrayLineThickness,
+            //    100
+            //    );
 
-            ArcaneStrikeAPI.GenRunes(
-                MainClass.Instance.Config.MagicArrayPositionX,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ + 20,
-                3.8f * MainClass.Instance.Config.MagicArrayScale,
-                ((float)Math.Round(MainClass.Instance.Config.MagicArrayLineWidth / 2f, 2)),
-                MainClass.Instance.Config.MagicArrayLineThickness,
-                100
-                );
+            //ArcaneStrikeAPI.GenRunes(
+            //    MainClass.Instance.Config.MagicArrayPositionX,
+            //    MainClass.Instance.Config.MagicArrayPositionY,
+            //    MainClass.Instance.Config.MagicArrayPositionZ + 20,
+            //    3.8f * MainClass.Instance.Config.MagicArrayScale,
+            //    ((float)Math.Round(MainClass.Instance.Config.MagicArrayLineWidth / 2f, 2)),
+            //    MainClass.Instance.Config.MagicArrayLineThickness,
+            //    100
+            //    );
 
-            ArcaneStrikeAPI.GenRunes(
-                MainClass.Instance.Config.MagicArrayPositionX,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ - 20,
-                3.9f * MainClass.Instance.Config.MagicArrayScale,
-                ((float)Math.Round(MainClass.Instance.Config.MagicArrayLineWidth / 2f, 2)),
-                MainClass.Instance.Config.MagicArrayLineThickness,
-                100
-                );
+            //ArcaneStrikeAPI.GenRunes(
+            //    MainClass.Instance.Config.MagicArrayPositionX,
+            //    MainClass.Instance.Config.MagicArrayPositionY,
+            //    MainClass.Instance.Config.MagicArrayPositionZ - 20,
+            //    3.9f * MainClass.Instance.Config.MagicArrayScale,
+            //    ((float)Math.Round(MainClass.Instance.Config.MagicArrayLineWidth / 2f, 2)),
+            //    MainClass.Instance.Config.MagicArrayLineThickness,
+            //    100
+            //    );
 
-            ArcaneStrikeAPI.GenRunes(
-                MainClass.Instance.Config.MagicArrayPositionX,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ,
-                7.5f * MainClass.Instance.Config.MagicArrayScale,
-                ((float)Math.Round(MainClass.Instance.Config.MagicArrayLineWidth / 2f, 2)),
-                MainClass.Instance.Config.MagicArrayLineThickness,
-                100
-                );
+            //ArcaneStrikeAPI.GenRunes(
+            //    MainClass.Instance.Config.MagicArrayPositionX,
+            //    MainClass.Instance.Config.MagicArrayPositionY,
+            //    MainClass.Instance.Config.MagicArrayPositionZ,
+            //    7.5f * MainClass.Instance.Config.MagicArrayScale,
+            //    ((float)Math.Round(MainClass.Instance.Config.MagicArrayLineWidth / 2f, 2)),
+            //    MainClass.Instance.Config.MagicArrayLineThickness,
+            //    100
+            //    );
         }
     }
 }
