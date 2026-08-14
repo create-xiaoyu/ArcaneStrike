@@ -46,14 +46,17 @@ namespace ArcaneStrike
                 return false;
             }
 
-            if (ArcaneStrikeAPI.allPrimitiveModel.Count >= 1)
+            if (Spawn.IsDeploymentRunning || ArcaneStrikeAPI.allPrimitiveModel.Count >= 1)
             {
                 response = "奇术打击正在进行中";
                 return false;
             }
 
-            Spawn.GenInternalMagicArray();
-            Spawn.GenOutsideMagicArray();
+            if (!Spawn.StartDeployment())
+            {
+                response = "奇术打击启动失败";
+                return false;
+            }
             
             response = "奇术打击已启动";
             return true;
@@ -74,12 +77,13 @@ namespace ArcaneStrike
                 return false;
             }
 
-            if (ArcaneStrikeAPI.allPrimitiveModel.Count == 0)
+            if (!Spawn.IsDeploymentRunning && ArcaneStrikeAPI.allPrimitiveModel.Count == 0)
             {
                 response = "当前没有正在进行的奇术打击";
                 return false;
             }
 
+            Spawn.StopDeployment();
             ArcaneStrikeAPI.RemoveArcaneStrike();
 
             response = "奇术打击已中止";

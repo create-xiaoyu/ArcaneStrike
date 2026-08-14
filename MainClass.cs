@@ -21,6 +21,8 @@ namespace ArcaneStrike
 
         public override void OnDisabled() // 插件禁用
         {
+            API.Spawn.StopDeployment();
+            API.ArcaneStrikeAPI.RemoveArcaneStrike();
             Log.Info("插件已卸载");
             base.OnDisabled();
         }

@@ -9,6 +9,29 @@ namespace ArcaneStrike.API
 {
     public class Animation
     {
+        private static readonly List<CoroutineHandle> persistentAnimationHandles = new List<CoroutineHandle>();
+
+        /// <summary>
+        /// Stops all persistent rotation, orbit, and rune animations started by this class.
+        /// Finite transition coroutines are not registered here.
+        /// </summary>
+        public static void StopPersistentAnimations()
+        {
+            if (persistentAnimationHandles.Count == 0)
+            {
+                return;
+            }
+
+            Timing.KillCoroutines(persistentAnimationHandles.ToArray());
+            persistentAnimationHandles.Clear();
+        }
+
+        private static void RegisterPersistentAnimation(IEnumerator<float> coroutine)
+        {
+            persistentAnimationHandles.RemoveAll(handle => !handle.IsRunning && !handle.IsAliveAndPaused);
+            persistentAnimationHandles.Add(Timing.RunCoroutine(coroutine));
+        }
+
         /// <summary>
         /// 使一组 Primitive 围绕其共同中心在水平面上持续自转。
         /// </summary>
@@ -60,7 +83,7 @@ namespace ArcaneStrike.API
                 initialRotations[i] = parts[i].Rotation;
             }
 
-            Timing.RunCoroutine(Rotate(parts, initialOffsets, initialRotations, center, speed));
+            RegisterPersistentAnimation(Rotate(parts, initialOffsets, initialRotations, center, speed));
         }
 
         private static IEnumerator<float> Rotate(
@@ -141,7 +164,7 @@ namespace ArcaneStrike.API
                 initialRotations[i] = parts[i].Rotation;
             }
 
-            Timing.RunCoroutine(Rotate(parts, initialOffsets, initialRotations, pos, speed));
+            RegisterPersistentAnimation(Rotate(parts, initialOffsets, initialRotations, pos, speed));
         }
 
         /// <summary>
@@ -203,7 +226,7 @@ namespace ArcaneStrike.API
                 initialRotations[i] = parts[i].Rotation;
             }
 
-            Timing.RunCoroutine(RotateWithOrbit(
+            RegisterPersistentAnimation(RotateWithOrbit(
                 parts,
                 initialLocalOffsets,
                 initialRotations,
@@ -327,7 +350,7 @@ namespace ArcaneStrike.API
                 concurrentFloating = 0;
             }
 
-            Timing.RunCoroutine(AnimateRunes(
+            RegisterPersistentAnimation(AnimateRunes(
                 runes,
                 orbitSpeed,
                 orbitCenter,
@@ -574,7 +597,7 @@ namespace ArcaneStrike.API
                 initialRotations[i] = activeLights[i].Rotation;
             }
 
-            Timing.RunCoroutine(OrbitLights(
+            RegisterPersistentAnimation(OrbitLights(
                 activeLights,
                 initialOffsets,
                 initialRotations,
@@ -628,6 +651,525 @@ namespace ArcaneStrike.API
 
                 yield return Timing.WaitForOneFrame;
             }
+        }
+
+        /// <summary>
+        /// Scales a composite primitive model out from a point while optionally rotating it.
+        /// </summary>
+        public static IEnumerator<float> ScaleInPrimitives(
+            List<Primitive> primitives,
+            Vector3 center,
+            float duration,
+            float rotationSpeed = 0f,
+            bool spawnAtStart = false)
+        {
+            if (primitives == null)
+            {
+                throw new System.ArgumentNullException(nameof(primitives));
+            }
+
+            List<Primitive> parts = new List<Primitive>(primitives.Count);
+
+            foreach (Primitive primitive in primitives)
+            {
+                if (primitive == null || primitive.AdminToyBase == null)
+                {
+                    continue;
+                }
+
+                parts.Add(primitive);
+                primitive.MovementSmoothing = 60;
+            }
+
+            if (parts.Count == 0)
+            {
+                yield break;
+            }
+
+            Vector3[] finalOffsets = new Vector3[parts.Count];
+            Vector3[] finalScales = new Vector3[parts.Count];
+            Quaternion[] initialRotations = new Quaternion[parts.Count];
+
+            for (int i = 0; i < parts.Count; i++)
+            {
+                finalOffsets[i] = parts[i].Position - center;
+                finalScales[i] = parts[i].Scale;
+                initialRotations[i] = parts[i].Rotation;
+                parts[i].Position = center;
+                parts[i].Scale = finalScales[i] * 0.001f;
+            }
+
+            if (spawnAtStart)
+            {
+                foreach (Primitive primitive in parts)
+                {
+                    primitive.Spawn();
+                }
+            }
+
+            duration = Mathf.Max(0.01f, duration);
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                elapsed = Mathf.Min(elapsed + Timing.DeltaTime, duration);
+                float progress = SmoothStep01(elapsed / duration);
+                Quaternion rotation = Quaternion.AngleAxis(rotationSpeed * elapsed, Vector3.up);
+                int activeCount = 0;
+
+                for (int i = 0; i < parts.Count; i++)
+                {
+                    Primitive primitive = parts[i];
+
+                    if (primitive == null || primitive.AdminToyBase == null)
+                    {
+                        continue;
+                    }
+
+                    primitive.Position = center + (rotation * (finalOffsets[i] * progress));
+                    primitive.Scale = finalScales[i] * Mathf.Max(0.001f, progress);
+                    primitive.Rotation = rotation * initialRotations[i];
+                    activeCount++;
+                }
+
+                if (activeCount == 0)
+                {
+                    yield break;
+                }
+
+                yield return Timing.WaitForOneFrame;
+            }
+        }
+
+        /// <summary>
+        /// Scales one primitive between two sizes.
+        /// </summary>
+        public static IEnumerator<float> ScalePrimitive(
+            Primitive primitive,
+            Vector3 fromScale,
+            Vector3 toScale,
+            float duration)
+        {
+            if (primitive == null || primitive.AdminToyBase == null)
+            {
+                yield break;
+            }
+
+            primitive.MovementSmoothing = 60;
+            primitive.Scale = fromScale;
+            duration = Mathf.Max(0.01f, duration);
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                if (primitive == null || primitive.AdminToyBase == null)
+                {
+                    yield break;
+                }
+
+                elapsed = Mathf.Min(elapsed + Timing.DeltaTime, duration);
+                primitive.Scale = Vector3.LerpUnclamped(
+                    fromScale,
+                    toScale,
+                    SmoothStep01(elapsed / duration));
+
+                yield return Timing.WaitForOneFrame;
+            }
+        }
+
+        /// <summary>
+        /// Moves a primitive and light by the same world-space displacement.
+        /// </summary>
+        public static IEnumerator<float> MovePrimitiveWithLight(
+            Primitive primitive,
+            Light light,
+            Vector3 targetPosition,
+            float duration)
+        {
+            if (primitive == null || primitive.AdminToyBase == null)
+            {
+                yield break;
+            }
+
+            Vector3 primitiveStart = primitive.Position;
+            Vector3 lightStart = light != null && light.AdminToyBase != null
+                ? light.Position
+                : Vector3.zero;
+            Vector3 displacement = targetPosition - primitiveStart;
+            duration = Mathf.Max(0.01f, duration);
+            float elapsed = 0f;
+
+            primitive.MovementSmoothing = 60;
+
+            if (light != null && light.AdminToyBase != null)
+            {
+                light.MovementSmoothing = 60;
+            }
+
+            while (elapsed < duration)
+            {
+                if (primitive == null || primitive.AdminToyBase == null)
+                {
+                    yield break;
+                }
+
+                elapsed = Mathf.Min(elapsed + Timing.DeltaTime, duration);
+                float progress = SmoothStep01(elapsed / duration);
+                primitive.Position = primitiveStart + (displacement * progress);
+
+                if (light != null && light.AdminToyBase != null)
+                {
+                    light.Position = lightStart + (displacement * progress);
+                }
+
+                yield return Timing.WaitForOneFrame;
+            }
+        }
+
+        /// <summary>
+        /// Moves a light between two world positions.
+        /// </summary>
+        public static IEnumerator<float> MoveLight(Light light, Vector3 targetPosition, float duration)
+        {
+            if (light == null || light.AdminToyBase == null)
+            {
+                yield break;
+            }
+
+            Vector3 startPosition = light.Position;
+            light.MovementSmoothing = 60;
+            duration = Mathf.Max(0.01f, duration);
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                if (light == null || light.AdminToyBase == null)
+                {
+                    yield break;
+                }
+
+                elapsed = Mathf.Min(elapsed + Timing.DeltaTime, duration);
+                light.Position = Vector3.LerpUnclamped(
+                    startPosition,
+                    targetPosition,
+                    SmoothStep01(elapsed / duration));
+
+                yield return Timing.WaitForOneFrame;
+            }
+        }
+
+        /// <summary>
+        /// Extends a vertical cylinder from a fixed top point down to a target Y coordinate.
+        /// </summary>
+        public static IEnumerator<float> ExtendBeamDown(
+            Primitive beam,
+            Vector3 topPosition,
+            float targetY,
+            float width,
+            float duration)
+        {
+            if (beam == null || beam.AdminToyBase == null)
+            {
+                yield break;
+            }
+
+            float beamHeight = Mathf.Max(0.01f, topPosition.y - targetY);
+            float startHeight = 0.01f;
+            duration = Mathf.Max(0.01f, duration);
+            width = Mathf.Max(0.01f, width);
+            float elapsed = 0f;
+
+            beam.MovementSmoothing = 60;
+            beam.Position = topPosition - (Vector3.up * (startHeight * 0.5f));
+            // Unity's built-in cylinder mesh is two units tall, so Y scale is half the desired height.
+            beam.Scale = new Vector3(width, startHeight * 0.5f, width);
+            beam.Spawn();
+
+            while (elapsed < duration)
+            {
+                if (beam == null || beam.AdminToyBase == null)
+                {
+                    yield break;
+                }
+
+                elapsed = Mathf.Min(elapsed + Timing.DeltaTime, duration);
+                float currentHeight = Mathf.Lerp(
+                    startHeight,
+                    beamHeight,
+                    SmoothStep01(elapsed / duration));
+
+                beam.Position = topPosition - (Vector3.up * (currentHeight * 0.5f));
+                beam.Scale = new Vector3(width, currentHeight * 0.5f, width);
+
+                yield return Timing.WaitForOneFrame;
+            }
+        }
+
+        /// <summary>
+        /// Collapses all primitives toward a point while shrinking them to almost zero.
+        /// </summary>
+        public static IEnumerator<float> CollapsePrimitives(
+            List<Primitive> primitives,
+            Vector3 collapseCenter,
+            float duration)
+        {
+            if (primitives == null)
+            {
+                throw new System.ArgumentNullException(nameof(primitives));
+            }
+
+            List<Primitive> parts = new List<Primitive>(primitives.Count);
+
+            foreach (Primitive primitive in primitives)
+            {
+                if (primitive == null || primitive.AdminToyBase == null)
+                {
+                    continue;
+                }
+
+                parts.Add(primitive);
+                primitive.MovementSmoothing = 60;
+            }
+
+            if (parts.Count == 0)
+            {
+                yield break;
+            }
+
+            Vector3[] initialPositions = new Vector3[parts.Count];
+            Vector3[] initialScales = new Vector3[parts.Count];
+
+            for (int i = 0; i < parts.Count; i++)
+            {
+                initialPositions[i] = parts[i].Position;
+                initialScales[i] = parts[i].Scale;
+            }
+
+            duration = Mathf.Max(0.01f, duration);
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                elapsed = Mathf.Min(elapsed + Timing.DeltaTime, duration);
+                float progress = SmoothStep01(elapsed / duration);
+                int activeCount = 0;
+
+                for (int i = 0; i < parts.Count; i++)
+                {
+                    Primitive primitive = parts[i];
+
+                    if (primitive == null || primitive.AdminToyBase == null)
+                    {
+                        continue;
+                    }
+
+                    primitive.Position = Vector3.LerpUnclamped(initialPositions[i], collapseCenter, progress);
+                    primitive.Scale = Vector3.LerpUnclamped(
+                        initialScales[i],
+                        initialScales[i] * 0.001f,
+                        progress);
+                    activeCount++;
+                }
+
+                if (activeCount == 0)
+                {
+                    yield break;
+                }
+
+                yield return Timing.WaitForOneFrame;
+            }
+        }
+
+        /// <summary>
+        /// Moves lights toward a point while reducing their range and intensity to zero.
+        /// </summary>
+        public static IEnumerator<float> CollapseLights(
+            List<Light> lights,
+            Vector3 collapseCenter,
+            float duration)
+        {
+            if (lights == null)
+            {
+                throw new System.ArgumentNullException(nameof(lights));
+            }
+
+            List<Light> activeLights = new List<Light>(lights.Count);
+
+            foreach (Light light in lights)
+            {
+                if (light == null || light.AdminToyBase == null)
+                {
+                    continue;
+                }
+
+                activeLights.Add(light);
+                light.MovementSmoothing = 60;
+            }
+
+            if (activeLights.Count == 0)
+            {
+                yield break;
+            }
+
+            Vector3[] initialPositions = new Vector3[activeLights.Count];
+            float[] initialRanges = new float[activeLights.Count];
+            float[] initialIntensities = new float[activeLights.Count];
+
+            for (int i = 0; i < activeLights.Count; i++)
+            {
+                initialPositions[i] = activeLights[i].Position;
+                initialRanges[i] = activeLights[i].Range;
+                initialIntensities[i] = activeLights[i].Intensity;
+            }
+
+            duration = Mathf.Max(0.01f, duration);
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                elapsed = Mathf.Min(elapsed + Timing.DeltaTime, duration);
+                float progress = SmoothStep01(elapsed / duration);
+                int activeCount = 0;
+
+                for (int i = 0; i < activeLights.Count; i++)
+                {
+                    Light light = activeLights[i];
+
+                    if (light == null || light.AdminToyBase == null)
+                    {
+                        continue;
+                    }
+
+                    light.Position = Vector3.LerpUnclamped(initialPositions[i], collapseCenter, progress);
+                    light.Range = Mathf.Lerp(initialRanges[i], 0f, progress);
+                    light.Intensity = Mathf.Lerp(initialIntensities[i], 0f, progress);
+                    activeCount++;
+                }
+
+                if (activeCount == 0)
+                {
+                    yield break;
+                }
+
+                yield return Timing.WaitForOneFrame;
+            }
+        }
+
+        /// <summary>
+        /// Moves a satellite formation from its initial radius to a target radius while orbiting and spinning.
+        /// </summary>
+        public static IEnumerator<float> ApproachFormation(
+            List<Primitive> primitives,
+            Light light,
+            Vector3 orbitCenter,
+            float targetRadius,
+            float duration,
+            float orbitSpeed,
+            float selfRotateSpeed)
+        {
+            if (primitives == null)
+            {
+                throw new System.ArgumentNullException(nameof(primitives));
+            }
+
+            List<Primitive> parts = new List<Primitive>(primitives.Count);
+            Vector3 initialCenter = Vector3.zero;
+
+            foreach (Primitive primitive in primitives)
+            {
+                if (primitive == null || primitive.AdminToyBase == null)
+                {
+                    continue;
+                }
+
+                parts.Add(primitive);
+                initialCenter += primitive.Position;
+                primitive.MovementSmoothing = 60;
+            }
+
+            if (parts.Count == 0)
+            {
+                yield break;
+            }
+
+            initialCenter /= parts.Count;
+
+            Vector3 initialRadialOffset = initialCenter - orbitCenter;
+            initialRadialOffset.y = 0f;
+
+            if (initialRadialOffset.sqrMagnitude < Mathf.Epsilon)
+            {
+                yield break;
+            }
+
+            float initialRadius = initialRadialOffset.magnitude;
+            Vector3 radialDirection = initialRadialOffset / initialRadius;
+            Vector3[] initialLocalOffsets = new Vector3[parts.Count];
+            Quaternion[] initialRotations = new Quaternion[parts.Count];
+
+            for (int i = 0; i < parts.Count; i++)
+            {
+                initialLocalOffsets[i] = parts[i].Position - initialCenter;
+                initialRotations[i] = parts[i].Rotation;
+            }
+
+            bool hasLight = light != null && light.AdminToyBase != null;
+            Vector3 initialLightOffset = hasLight ? light.Position - initialCenter : Vector3.zero;
+            Quaternion initialLightRotation = hasLight ? light.Rotation : Quaternion.identity;
+
+            if (hasLight)
+            {
+                light.MovementSmoothing = 60;
+            }
+
+            duration = Mathf.Max(0.01f, duration);
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                elapsed = Mathf.Min(elapsed + Timing.DeltaTime, duration);
+                float progress = SmoothStep01(elapsed / duration);
+                float radius = Mathf.Lerp(initialRadius, Mathf.Abs(targetRadius), progress);
+                Quaternion orbitRotation = Quaternion.AngleAxis(orbitSpeed * elapsed, Vector3.up);
+                Quaternion selfRotation = Quaternion.AngleAxis(selfRotateSpeed * elapsed, Vector3.up);
+                Vector3 currentCenter = orbitCenter
+                    + (orbitRotation * (radialDirection * radius))
+                    + (Vector3.up * (initialCenter.y - orbitCenter.y));
+                int activeCount = 0;
+
+                for (int i = 0; i < parts.Count; i++)
+                {
+                    Primitive primitive = parts[i];
+
+                    if (primitive == null || primitive.AdminToyBase == null)
+                    {
+                        continue;
+                    }
+
+                    primitive.Position = currentCenter + (selfRotation * initialLocalOffsets[i]);
+                    primitive.Rotation = selfRotation * initialRotations[i];
+                    activeCount++;
+                }
+
+                if (hasLight && light != null && light.AdminToyBase != null)
+                {
+                    light.Position = currentCenter + (orbitRotation * initialLightOffset);
+                    light.Rotation = orbitRotation * initialLightRotation;
+                }
+
+                if (activeCount == 0)
+                {
+                    yield break;
+                }
+
+                yield return Timing.WaitForOneFrame;
+            }
+        }
+
+        private static float SmoothStep01(float value)
+        {
+            value = Mathf.Clamp01(value);
+            return value * value * (3f - (2f * value));
         }
 
         private static bool IsValidSpeed(float speed)

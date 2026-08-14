@@ -34,7 +34,7 @@ namespace ArcaneStrike.API
         // 星形基础半径（实际半径 = width * scale）
         private static float width = 5f;
 
-        public static List<Primitive> GenPentagram(float x, float y, float z, float scale, float lineWidth, float lineThickness, int tipLevels = 12)
+        public static List<Primitive> GenPentagram(float x, float y, float z, float scale, float lineWidth, float lineThickness, int tipLevels = 12, bool spawn = true)
         {
             List<Primitive> primitives = new List<Primitive>();
 
@@ -80,7 +80,7 @@ namespace ArcaneStrike.API
                     (start + end) * 0.5f,
                     new Vector3(0f, yaw, 0f),
                     new Vector3(dir.magnitude + (extend * 2f), lineThickness, lineWidth),
-                    true,
+                    spawn,
                     color);
 
                 primitivePentagramList.Add(line); // 添加到五芒星专属模型列表
@@ -130,7 +130,7 @@ namespace ArcaneStrike.API
                                 vertex + (normal * (halfWidth - hk)),
                                 new Vector3(0f, yaw, 0f),
                                 new Vector3(reach * 2f, lineThickness, hk * 2f),
-                                true,
+                                spawn,
                                 color);
 
                             primitivePentagramList.Add(tip); // 添加到五芒星专属模型列表
@@ -144,7 +144,7 @@ namespace ArcaneStrike.API
             return primitives;
         }
 
-        public static List<Primitive> GenHexagram(float x, float y, float z, float scale, float lineWidth, float lineThickness, int tipLevels = 12)
+        public static List<Primitive> GenHexagram(float x, float y, float z, float scale, float lineWidth, float lineThickness, int tipLevels = 12, bool spawn = true)
         {
             List<Primitive> primitives = new List<Primitive>();
 
@@ -190,7 +190,7 @@ namespace ArcaneStrike.API
                     (start + end) * 0.5f,
                     new Vector3(0f, yaw, 0f),
                     new Vector3(dir.magnitude + (extend * 2f), lineThickness, lineWidth),
-                    true,
+                    spawn,
                     color);
 
                 primitiveHexagramList.Add(line); // 添加到六芒星专属模型列表
@@ -240,7 +240,7 @@ namespace ArcaneStrike.API
                                 vertex + (normal * (halfWidth - hk)),
                                 new Vector3(0f, yaw, 0f),
                                 new Vector3(reach * 2f, lineThickness, hk * 2f),
-                                true,
+                                spawn,
                                 color);
 
                             primitiveHexagramList.Add(tip); // 添加到六芒星专属模型列表
@@ -254,7 +254,7 @@ namespace ArcaneStrike.API
             return primitives;
         }
 
-        public static List<Primitive> GenCircle(float x, float y, float z, float scale, float lineWidth, float lineThickness, int segments = 36)
+        public static List<Primitive> GenCircle(float x, float y, float z, float scale, float lineWidth, float lineThickness, int segments = 36, bool spawn = true)
         {
             List<Primitive> primitives = new List<Primitive>();
 
@@ -306,7 +306,7 @@ namespace ArcaneStrike.API
                     (start + end) * 0.5f,
                     new Vector3(0f, yaw, 0f),
                     new Vector3(dir.magnitude + (extend * 2f), lineThickness, lineWidth),
-                    true,
+                    spawn,
                     color);
 
                 primitiveCircleList.Add(line); // 添加到圆专属模型列表
@@ -317,7 +317,7 @@ namespace ArcaneStrike.API
             return primitives;
         }
 
-        public static List<Primitive> GenRunes(float x, float y, float z, float scale, float lineWidth, float lineThickness, int count = 16, float ringInner = 1.08f, float ringOuter = 1.28f, float runeSize = 0.12f)
+        public static List<Primitive> GenRunes(float x, float y, float z, float scale, float lineWidth, float lineThickness, int count = 16, float ringInner = 1.08f, float ringOuter = 1.28f, float runeSize = 0.12f, bool spawn = true)
         {
             List<Primitive> primitives = new List<Primitive>();
 
@@ -401,7 +401,7 @@ namespace ArcaneStrike.API
                         (start + end) * 0.5f,
                         new Vector3(0f, yaw, 0f),
                         new Vector3(dir.magnitude + lineWidth, lineThickness, lineWidth),
-                        true,
+                        spawn,
                         color);
 
                     primitiveRuneList.Add(line); // 添加到符文专属模型列表
