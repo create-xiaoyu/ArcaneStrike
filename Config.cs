@@ -35,7 +35,7 @@ namespace ArcaneStrike
         public string LightsColor { get; set; } = "#ECA8FFFF";
 
         [Description("光源范围")]
-        public float LightsRange { get; set; } = 10000f;
+        public float LightsRange { get; set; } = 100f;
 
         [Description("光源强度")]
         public float LightsIntensity { get; set; } = 90000f;

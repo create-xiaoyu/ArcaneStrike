@@ -28,6 +28,9 @@ namespace ArcaneStrike.API
         // 存储符文模型
         private static List<Primitive> primitiveRuneList = new List<Primitive>();
 
+        // 记录每根笔画所属的完整符文，供符文动画按字符而不是按单根线段工作
+        private static Dictionary<Primitive, List<Primitive>> runeGroupByPrimitive = new Dictionary<Primitive, List<Primitive>>();
+
         // 星形基础半径（实际半径 = width * scale）
         private static float width = 5f;
 
@@ -360,6 +363,8 @@ namespace ArcaneStrike.API
 
             for (int i = 0; i < total; i++)
             {
+                List<Primitive> runeParts = new List<Primitive>();
+
                 // 角度在自己的均分点附近抖动，半径在环带内随机
                 float angle = ((90f + (i * stepAngle)) + Random.Range(-stepAngle * 0.3f, stepAngle * 0.3f)) * Mathf.Deg2Rad;
                 float ringRadius = radius * Random.Range(ringInner, ringOuter);
@@ -402,6 +407,12 @@ namespace ArcaneStrike.API
                     primitiveRuneList.Add(line); // 添加到符文专属模型列表
                     allPrimitiveModel.Add(line); // 添加到全局列表
                     primitives.Add(line); // 添加到临时列表
+                    runeParts.Add(line); // 添加到当前完整符文
+                }
+
+                foreach (Primitive runePart in runeParts)
+                {
+                    runeGroupByPrimitive[runePart] = runeParts;
                 }
             }
 
@@ -439,6 +450,52 @@ namespace ArcaneStrike.API
 
             allPrimitiveModel.Clear();
             lights.Clear();
+            runeGroupByPrimitive.Clear();
+        }
+
+        internal static List<List<Primitive>> GetRuneGroups(List<Primitive> primitives)
+        {
+            List<List<Primitive>> groups = new List<List<Primitive>>();
+            HashSet<List<Primitive>> addedGroups = new HashSet<List<Primitive>>();
+            HashSet<Primitive> requestedPrimitives = new HashSet<Primitive>(primitives);
+
+            foreach (Primitive primitive in primitives)
+            {
+                if (primitive == null)
+                {
+                    continue;
+                }
+
+                if (runeGroupByPrimitive.TryGetValue(primitive, out List<Primitive> registeredGroup))
+                {
+                    if (!addedGroups.Add(registeredGroup))
+                    {
+                        continue;
+                    }
+
+                    List<Primitive> selectedParts = new List<Primitive>();
+
+                    foreach (Primitive part in registeredGroup)
+                    {
+                        if (requestedPrimitives.Contains(part))
+                        {
+                            selectedParts.Add(part);
+                        }
+                    }
+
+                    if (selectedParts.Count > 0)
+                    {
+                        groups.Add(selectedParts);
+                    }
+
+                    continue;
+                }
+
+                // 兼容不是由 GenRunes 创建的 Primitive：将它作为单笔画符文处理。
+                groups.Add(new List<Primitive> { primitive });
+            }
+
+            return groups;
         }
 
         public static Color GetConfigColor(string config)
