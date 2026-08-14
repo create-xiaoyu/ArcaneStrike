@@ -19,6 +19,7 @@ namespace ArcaneStrike
         {
             RegisterCommand(new RunFeature());
             RegisterCommand(new RemoveFeature());
+            RegisterCommand(new TestFeature());
         }
 
         protected override bool ExecuteParent(ArraySegment<string> arguments, ICommandSender sender, out string response)
@@ -50,23 +51,8 @@ namespace ArcaneStrike
                 return false;
             }
 
-            ArcaneStrikeAPI.GenPentagram(
-                MainClass.Instance.Config.MagicArrayPositionX,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ,
-                2f,
-                MainClass.Instance.Config.MagicArrayLineWidth,
-                MainClass.Instance.Config.MagicArrayLineThickness
-                );
-
-            ArcaneStrikeAPI.GenHexagram(
-                MainClass.Instance.Config.MagicArrayPositionX,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ,
-                4.5f,
-                MainClass.Instance.Config.MagicArrayLineWidth,
-                MainClass.Instance.Config.MagicArrayLineThickness
-                );
+            ArcaneStrikeAPI.GenInternalMagicArray();
+            ArcaneStrikeAPI.GenOutsideMagicArray();
 
             response = "奇术打击已启动";
             return true;
@@ -96,6 +82,29 @@ namespace ArcaneStrike
             ArcaneStrikeAPI.RemoveArcaneStrike();
 
             response = "奇术打击已中止";
+            return true;
+        }
+    }
+
+    public class TestFeature : ICommand
+    {
+        public string Command { get; } = "test";
+        public string[] Aliases { get; } = { "ttt" };
+        public string Description { get; } = "开启一次奇术打击";
+
+        public bool Execute(ArraySegment<string> arguments, ICommandSender sender, out string response)
+        {
+            ArcaneStrikeAPI.GenCircle(
+                MainClass.Instance.Config.MagicArrayPositionX,
+                MainClass.Instance.Config.MagicArrayPositionY,
+                MainClass.Instance.Config.MagicArrayPositionZ,
+                float.Parse(arguments.At(0)),
+                MainClass.Instance.Config.MagicArrayLineWidth,
+                MainClass.Instance.Config.MagicArrayLineThickness,
+                int.Parse(arguments.At(1))
+                );
+
+            response = "奇术打击已启动";
             return true;
         }
     }

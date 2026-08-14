@@ -10,6 +10,9 @@ namespace ArcaneStrike
         [Description("是否启用调试模式")]
         public bool Debug { get; set; } = false;
 
+        [Description("法阵规模")]
+        public float MagicArrayScale { get; set; } = 1.0f;
+
         [Description("法阵 X 坐标")]
         public float MagicArrayPositionX { get; set; } = 21f;
 
