@@ -99,7 +99,9 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="API\Animation.cs" />
     <Compile Include="API\ArcaneStrikeAPI.cs" />
+    <Compile Include="API\Spawn.cs" />
     <Compile Include="ArcaneStrikeCommand.cs" />
     <Compile Include="Config.cs" />
     <Compile Include="MainClass.cs" />

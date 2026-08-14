@@ -4,13 +4,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 using Light = Exiled.API.Features.Toys.Light;
+using Random = UnityEngine.Random;
 
 namespace ArcaneStrike.API
 {
     public class ArcaneStrikeAPI
     {
         // 存储光源
-        private static List<Light> lights = new List<Light>();
+        public static List<Light> lights = new List<Light>();
 
         // 存储全部模型
         public static List<Primitive> allPrimitiveModel = new List<Primitive>();
@@ -24,11 +25,16 @@ namespace ArcaneStrike.API
         // 存储圆模型
         private static List<Primitive> primitiveCircleList = new List<Primitive>();
 
+        // 存储符文模型
+        private static List<Primitive> primitiveRuneList = new List<Primitive>();
+
         // 星形基础半径（实际半径 = width * scale）
         private static float width = 5f;
 
-        public static void GenPentagram(float x, float y, float z, float scale, float lineWidth, float lineThickness, int tipLevels = 12)
+        public static List<Primitive> GenPentagram(float x, float y, float z, float scale, float lineWidth, float lineThickness, int tipLevels = 12)
         {
+            List<Primitive> primitives = new List<Primitive>();
+
             // 转换坐标类型
             Vector3 position = new Vector3(x, y, z);
 
@@ -76,6 +82,7 @@ namespace ArcaneStrike.API
 
                 primitivePentagramList.Add(line); // 添加到五芒星专属模型列表
                 allPrimitiveModel.Add(line); // 添加到全局列表
+                primitives.Add(line); // 添加到临时列表
             }
 
             // 平滑尖角
@@ -125,14 +132,19 @@ namespace ArcaneStrike.API
 
                             primitivePentagramList.Add(tip); // 添加到五芒星专属模型列表
                             allPrimitiveModel.Add(tip); // 添加到全局列表
+                            primitives.Add(tip); // 添加到临时列表
                         }
                     }
                 }
             }
+
+            return primitives;
         }
 
-        public static void GenHexagram(float x, float y, float z, float scale, float lineWidth, float lineThickness, int tipLevels = 12)
+        public static List<Primitive> GenHexagram(float x, float y, float z, float scale, float lineWidth, float lineThickness, int tipLevels = 12)
         {
+            List<Primitive> primitives = new List<Primitive>();
+
             // 转换坐标类型
             Vector3 position = new Vector3(x, y, z);
 
@@ -180,6 +192,7 @@ namespace ArcaneStrike.API
 
                 primitiveHexagramList.Add(line); // 添加到六芒星专属模型列表
                 allPrimitiveModel.Add(line); // 添加到全局列表
+                primitives.Add(line); // 添加到临时列表
             }
 
             // 平滑尖角
@@ -229,14 +242,19 @@ namespace ArcaneStrike.API
 
                             primitiveHexagramList.Add(tip); // 添加到六芒星专属模型列表
                             allPrimitiveModel.Add(tip); // 添加到全局列表
+                            primitives.Add(tip); // 添加到临时列表
                         }
                     }
                 }
             }
+
+            return primitives;
         }
 
-        public static void GenCircle(float x, float y, float z, float scale, float lineWidth, float lineThickness, int segments = 36)
+        public static List<Primitive> GenCircle(float x, float y, float z, float scale, float lineWidth, float lineThickness, int segments = 36)
         {
+            List<Primitive> primitives = new List<Primitive>();
+
             // 转换坐标类型
             Vector3 position = new Vector3(x, y, z);
 
@@ -290,153 +308,121 @@ namespace ArcaneStrike.API
 
                 primitiveCircleList.Add(line); // 添加到圆专属模型列表
                 allPrimitiveModel.Add(line); // 添加到全局列表
+                primitives.Add(line); // 添加到临时列表
             }
+
+            return primitives;
         }
 
-        public static void GenInternalMagicArray()
+        public static List<Primitive> GenRunes(float x, float y, float z, float scale, float lineWidth, float lineThickness, int count = 16, float ringInner = 1.08f, float ringOuter = 1.28f, float runeSize = 0.12f)
         {
-            GenPentagram(
-                MainClass.Instance.Config.MagicArrayPositionX,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ,
-                1.5f * MainClass.Instance.Config.MagicArrayScale,
-                MainClass.Instance.Config.MagicArrayLineWidth,
-                MainClass.Instance.Config.MagicArrayLineThickness
-                );
+            List<Primitive> primitives = new List<Primitive>();
 
-            GenHexagram(
-                MainClass.Instance.Config.MagicArrayPositionX,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ,
-                4f * MainClass.Instance.Config.MagicArrayScale,
-                MainClass.Instance.Config.MagicArrayLineWidth,
-                MainClass.Instance.Config.MagicArrayLineThickness
-                );
+            // 转换坐标类型
+            Vector3 position = new Vector3(x, y, z);
 
-            GenCircle(
-                MainClass.Instance.Config.MagicArrayPositionX,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ,
-                4.1f * MainClass.Instance.Config.MagicArrayScale,
-                MainClass.Instance.Config.MagicArrayLineWidth,
-                MainClass.Instance.Config.MagicArrayLineThickness,
-                100
-                );
+            // 颜色
+            Color color = GetConfigColor(MainClass.Instance.Config.MagicArrayColor);
 
-            // 创建下方光源
-            Light PentagramDownLight = Light.Create(
-                new Vector3(MainClass.Instance.Config.MagicArrayPositionX, MainClass.Instance.Config.MagicArrayPositionY - 5f, MainClass.Instance.Config.MagicArrayPositionZ),
+            // 法阵最外缘半径，环带位置和字号都以它为基准（ringInner / ringOuter / runeSize 都是它的倍率）
+            float radius = width * scale;
+
+            // 符文字形表：每 4 个数字是一条线段 (x1, y1, x2, y2)，坐标归一化在 [-0.5, 0.5] 的方框里，
+            // y 是字的“高”方向、x 是“宽”方向。卢恩风格：一根主竖笔 + 若干斜笔，一个字 1~6 条线段
+            float[][] runes =
+            {
+                new float[] { 0f, -0.5f, 0f, 0.5f }, // ᛁ
+                new float[] { 0f, -0.5f, 0f, 0.5f, 0f, 0.5f, 0.35f, 0.2f, 0f, 0.15f, 0.35f, -0.15f }, // ᚠ
+                new float[] { -0.3f, -0.5f, -0.3f, 0.5f, -0.3f, 0.5f, 0.3f, 0.2f, 0.3f, 0.2f, 0.3f, -0.5f }, // ᚢ
+                new float[] { 0f, -0.5f, 0f, 0.5f, 0f, 0.25f, 0.3f, 0f, 0.3f, 0f, 0f, -0.25f }, // ᚦ
+                new float[] { 0f, -0.5f, 0f, 0.5f, 0f, 0.5f, 0.35f, 0.25f, 0f, 0.2f, 0.35f, -0.05f }, // ᚨ
+                new float[] { 0f, -0.5f, 0f, 0.5f, 0f, 0.5f, 0.32f, 0.25f, 0.32f, 0.25f, 0f, 0.05f, 0f, 0.05f, 0.32f, -0.5f }, // ᚱ
+                new float[] { -0.15f, 0.5f, 0.3f, 0f, 0.3f, 0f, -0.15f, -0.5f }, // ᚲ
+                new float[] { -0.35f, 0.5f, 0.35f, -0.5f, 0.35f, 0.5f, -0.35f, -0.5f }, // ᚷ
+                new float[] { 0f, -0.5f, 0f, 0.5f, 0f, 0.5f, 0.3f, 0.2f, 0.3f, 0.2f, 0f, 0.05f }, // ᚹ
+                new float[] { -0.3f, -0.5f, -0.3f, 0.5f, 0.3f, -0.5f, 0.3f, 0.5f, -0.3f, 0.12f, 0.3f, -0.12f }, // ᚺ
+                new float[] { 0f, -0.5f, 0f, 0.5f, -0.28f, -0.15f, 0.28f, 0.15f }, // ᚾ
+                new float[] { -0.05f, 0.5f, 0.3f, 0.15f, 0.3f, 0.15f, -0.05f, -0.1f, 0.05f, -0.5f, -0.3f, -0.15f, -0.3f, -0.15f, 0.05f, 0.1f }, // ᛃ
+                new float[] { 0.3f, 0.5f, -0.15f, 0.15f, -0.15f, 0.15f, 0.3f, -0.15f, 0.3f, -0.15f, -0.2f, -0.5f }, // ᛊ
+                new float[] { 0f, -0.5f, 0f, 0.5f, 0f, 0.5f, -0.3f, 0.15f, 0f, 0.5f, 0.3f, 0.15f }, // ᛏ
+                new float[] { 0f, -0.5f, 0f, 0.5f, 0f, 0.5f, 0.3f, 0.25f, 0.3f, 0.25f, 0f, 0.02f, 0f, 0.02f, 0.3f, -0.2f, 0.3f, -0.2f, 0f, -0.42f }, // ᛒ
+                new float[] { 0f, -0.5f, 0f, 0.5f, 0f, 0.5f, 0.3f, 0.18f }, // ᛚ
+                new float[] { 0f, 0.35f, 0.3f, 0f, 0.3f, 0f, 0f, -0.35f, 0f, -0.35f, -0.3f, 0f, -0.3f, 0f, 0f, 0.35f }, // ᛜ
+                new float[] { -0.3f, -0.5f, -0.3f, 0.5f, 0.3f, -0.5f, 0.3f, 0.5f, -0.3f, 0.5f, 0.3f, -0.5f, -0.3f, -0.5f, 0.3f, 0.5f }, // ᛞ
+                new float[] { 0f, 0.5f, 0.28f, 0.1f, 0.28f, 0.1f, 0f, -0.1f, 0f, -0.1f, -0.28f, 0.1f, -0.28f, 0.1f, 0f, 0.5f, 0f, -0.1f, 0.3f, -0.5f, 0f, -0.1f, -0.3f, -0.5f }, // ᛟ
+                new float[] { -0.3f, -0.5f, -0.3f, 0.5f, 0.3f, -0.5f, 0.3f, 0.5f, -0.3f, 0.5f, 0f, 0.2f, 0f, 0.2f, 0.3f, 0.5f }, // ᛖ
+            };
+
+            int total = Mathf.Clamp(count, 0, 64);
+
+            // 角度先均分再抖动，比纯随机角度更均匀，也不容易挤成一坨
+            float stepAngle = 360f / Mathf.Max(total, 1);
+
+            for (int i = 0; i < total; i++)
+            {
+                // 角度在自己的均分点附近抖动，半径在环带内随机
+                float angle = ((90f + (i * stepAngle)) + Random.Range(-stepAngle * 0.3f, stepAngle * 0.3f)) * Mathf.Deg2Rad;
+                float ringRadius = radius * Random.Range(ringInner, ringOuter);
+
+                Vector3 runeCenter = position + new Vector3(Mathf.Cos(angle) * ringRadius, 0f, Mathf.Sin(angle) * ringRadius);
+
+                // 随机抽字形、随机字号，再让整个字在自己平面里随机歪一点
+                float[] rune = runes[Random.Range(0, runes.Length)];
+                float size = radius * runeSize * Random.Range(0.8f, 1.2f);
+                float tilt = Random.Range(-12f, 12f) * Mathf.Deg2Rad;
+
+                // 字的两个轴：runeUp（字的“上”）朝圆外，runeRight（字的“宽”）沿切线，再一起转 tilt
+                Vector3 outward = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
+                Vector3 tangent = new Vector3(-Mathf.Sin(angle), 0f, Mathf.Cos(angle));
+
+                Vector3 runeUp = (outward * Mathf.Cos(tilt)) - (tangent * Mathf.Sin(tilt));
+                Vector3 runeRight = (tangent * Mathf.Cos(tilt)) + (outward * Mathf.Sin(tilt));
+
+                // 按 4 个数字一组取出线段，把归一化坐标映射到这两个轴上
+                for (int j = 0; j + 3 < rune.Length; j += 4)
+                {
+                    Vector3 start = runeCenter + (runeRight * (rune[j] * size)) + (runeUp * (rune[j + 1] * size));
+                    Vector3 end = runeCenter + (runeRight * (rune[j + 2] * size)) + (runeUp * (rune[j + 3] * size));
+
+                    Vector3 dir = end - start;
+
+                    float yaw = (Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg) - 90f;
+
+                    // 每条笔画两端各延长半个线宽（相当于 lineCap = square），笔画交汇处就不会露缝。
+                    // 符文笔画短、拐角也不锐，不需要星形那种分层补尖
+                    Primitive line = Primitive.Create(
+                        PrimitiveType.Cube,
+                        PrimitiveFlags.Visible,
+                        (start + end) * 0.5f,
+                        new Vector3(0f, yaw, 0f),
+                        new Vector3(dir.magnitude + lineWidth, lineThickness, lineWidth),
+                        true,
+                        color);
+
+                    primitiveRuneList.Add(line); // 添加到符文专属模型列表
+                    allPrimitiveModel.Add(line); // 添加到全局列表
+                    primitives.Add(line); // 添加到临时列表
+                }
+            }
+
+            return primitives;
+        }
+
+        public static Light GenLight(float x, float y, float z, Color color, float range, float intensity)
+        {
+            Light light = Light.Create(
+                new Vector3(x, y, z),
                 Vector3.zero, Vector3.zero,
                 true,
                 Color.white);
 
-            PentagramDownLight.Color = GetConfigColor(MainClass.Instance.Config.LightsColor);
-            PentagramDownLight.Range = MainClass.Instance.Config.LightsRange;
-            PentagramDownLight.Intensity = MainClass.Instance.Config.LightsIntensity;
+            light.Color = color;
+            light.Range = range;
+            light.Intensity = intensity;
 
-            lights.Add(PentagramDownLight);
+            lights.Add(light);
 
-            // 创建上方光源
-            Light PentagramTopLight = Light.Create(
-                new Vector3(MainClass.Instance.Config.MagicArrayPositionX, MainClass.Instance.Config.MagicArrayPositionY + 5f, MainClass.Instance.Config.MagicArrayPositionZ),
-                Vector3.zero, Vector3.zero,
-                true,
-                Color.white);
-
-            PentagramTopLight.Color = GetConfigColor(MainClass.Instance.Config.LightsColor);
-            PentagramTopLight.Range = MainClass.Instance.Config.LightsRange;
-            PentagramTopLight.Intensity = MainClass.Instance.Config.LightsIntensity;
-
-            lights.Add(PentagramTopLight);
-        }
-
-        public static void GenOutsideMagicArray()
-        {
-            GenPentagram(
-                MainClass.Instance.Config.MagicArrayPositionX + 28f,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ,
-                1f * MainClass.Instance.Config.MagicArrayScale,
-                MainClass.Instance.Config.MagicArrayLineWidth,
-                MainClass.Instance.Config.MagicArrayLineThickness
-                );
-
-            GenPentagram(
-                MainClass.Instance.Config.MagicArrayPositionX - 28f,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ,
-                1f * MainClass.Instance.Config.MagicArrayScale,
-                MainClass.Instance.Config.MagicArrayLineWidth,
-                MainClass.Instance.Config.MagicArrayLineThickness
-                );
-
-            GenPentagram(
-                MainClass.Instance.Config.MagicArrayPositionX,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ + 28f,
-                1f * MainClass.Instance.Config.MagicArrayScale,
-                MainClass.Instance.Config.MagicArrayLineWidth,
-                MainClass.Instance.Config.MagicArrayLineThickness
-                );
-
-            GenPentagram(
-                MainClass.Instance.Config.MagicArrayPositionX,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ - 28f,
-                1f * MainClass.Instance.Config.MagicArrayScale,
-                MainClass.Instance.Config.MagicArrayLineWidth,
-                MainClass.Instance.Config.MagicArrayLineThickness
-                );
-
-            GenCircle(
-                MainClass.Instance.Config.MagicArrayPositionX,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ,
-                7.2f * MainClass.Instance.Config.MagicArrayScale,
-                MainClass.Instance.Config.MagicArrayLineWidth,
-                MainClass.Instance.Config.MagicArrayLineThickness,
-                100
-                );
-
-            GenCircle(
-                MainClass.Instance.Config.MagicArrayPositionX + 28,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ,
-                1.1f * MainClass.Instance.Config.MagicArrayScale,
-                MainClass.Instance.Config.MagicArrayLineWidth,
-                MainClass.Instance.Config.MagicArrayLineThickness,
-                100
-                );
-
-            GenCircle(
-                MainClass.Instance.Config.MagicArrayPositionX - 28,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ,
-                1.1f * MainClass.Instance.Config.MagicArrayScale,
-                MainClass.Instance.Config.MagicArrayLineWidth,
-                MainClass.Instance.Config.MagicArrayLineThickness,
-                100
-                );
-
-            GenCircle(
-                MainClass.Instance.Config.MagicArrayPositionX,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ + 28,
-                1.1f * MainClass.Instance.Config.MagicArrayScale,
-                MainClass.Instance.Config.MagicArrayLineWidth,
-                MainClass.Instance.Config.MagicArrayLineThickness,
-                100
-                );
-
-            GenCircle(
-                MainClass.Instance.Config.MagicArrayPositionX,
-                MainClass.Instance.Config.MagicArrayPositionY,
-                MainClass.Instance.Config.MagicArrayPositionZ - 28,
-                1.1f * MainClass.Instance.Config.MagicArrayScale,
-                MainClass.Instance.Config.MagicArrayLineWidth,
-                MainClass.Instance.Config.MagicArrayLineThickness,
-                100
-                );
+            return light;
         }
 
         public static void RemoveArcaneStrike()

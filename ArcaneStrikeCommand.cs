@@ -1,6 +1,7 @@
 ﻿using ArcaneStrike.API;
 using CommandSystem;
 using System;
+using UnityEngine;
 
 namespace ArcaneStrike
 {
@@ -51,9 +52,9 @@ namespace ArcaneStrike
                 return false;
             }
 
-            ArcaneStrikeAPI.GenInternalMagicArray();
-            ArcaneStrikeAPI.GenOutsideMagicArray();
-
+            Spawn.GenInternalMagicArray();
+            Spawn.GenOutsideMagicArray();
+            
             response = "奇术打击已启动";
             return true;
         }
