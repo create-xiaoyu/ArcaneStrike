@@ -1,4 +1,6 @@
 using AdminToys;
+using Exiled.API.Enums;
+using Exiled.API.Features;
 using Exiled.API.Features.Toys;
 using MEC;
 using System;
@@ -21,6 +23,8 @@ namespace ArcaneStrike.API
             {
                 return false;
             }
+
+            Map.ChangeLightsColor(new Color(1f, 0.02f, 0.02f, 1f));
 
             isDeploymentRunning = true;
             deploymentHandle = Timing.RunCoroutine(DeployMagicArray());
@@ -116,12 +120,28 @@ namespace ArcaneStrike.API
                 yield break;
             }
 
+            foreach (Player player in Player.List)
+            {
+                if (player.IsSpectatable) continue;
+
+                // 白屏
+                player.EnableEffect(EffectType.Flashed, 3f, true);
+
+                // 近距离的模糊效果
+                player.EnableEffect(EffectType.Blurred, 4f, true);
+
+                // 耳鸣、声音模糊
+                player.EnableEffect(EffectType.Deafened, 5f, true);
+            }
+
             yield return Timing.WaitUntilDone(
                 Animation.ScalePrimitive(
                     sphere,
                     sphereScale,
                     Vector3.one * (1000f * config.MagicArrayScale),
-                    1.5f));
+                    1.5f
+                )
+            );
 
             DestroyTemporary(sphere);
             DestroyTemporary(chargeSeal);

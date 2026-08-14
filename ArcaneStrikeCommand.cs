@@ -1,7 +1,7 @@
 ﻿using ArcaneStrike.API;
 using CommandSystem;
+using Exiled.API.Features;
 using System;
-using UnityEngine;
 
 namespace ArcaneStrike
 {
@@ -20,7 +20,6 @@ namespace ArcaneStrike
         {
             RegisterCommand(new RunFeature());
             RegisterCommand(new RemoveFeature());
-            RegisterCommand(new TestFeature());
         }
 
         protected override bool ExecuteParent(ArraySegment<string> arguments, ICommandSender sender, out string response)
