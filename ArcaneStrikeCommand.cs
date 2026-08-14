@@ -1,6 +1,5 @@
 ﻿using ArcaneStrike.API;
 using CommandSystem;
-using Exiled.API.Features;
 using System;
 
 namespace ArcaneStrike
@@ -59,6 +58,7 @@ namespace ArcaneStrike
                 MainClass.Instance.Config.MagicArrayLineWidth,
                 MainClass.Instance.Config.MagicArrayLineThickness
                 );
+
             ArcaneStrikeAPI.GenHexagram(
                 MainClass.Instance.Config.MagicArrayPositionX,
                 MainClass.Instance.Config.MagicArrayPositionY,
@@ -93,7 +93,7 @@ namespace ArcaneStrike
                 return false;
             }
 
-            ArcaneStrikeAPI.RemoveAllPrimitive();
+            ArcaneStrikeAPI.RemoveArcaneStrike();
 
             response = "奇术打击已中止";
             return true;

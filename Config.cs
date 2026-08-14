@@ -27,5 +27,14 @@ namespace ArcaneStrike
 
         [Description("法阵颜色")]
         public string MagicArrayColor { get; set; } = "#FFFFFFFF";
+
+        [Description("光源颜色")]
+        public string LightsColor { get; set; } = "#ECA8FFFF";
+
+        [Description("光源范围")]
+        public float LightsRange { get; set; } = 10000f;
+
+        [Description("光源强度")]
+        public float LightsIntensity { get; set; } = 90000f;
     }
 }

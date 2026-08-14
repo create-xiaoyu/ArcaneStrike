@@ -3,10 +3,15 @@ using Exiled.API.Features.Toys;
 using System.Collections.Generic;
 using UnityEngine;
 
+using Light = Exiled.API.Features.Toys.Light;
+
 namespace ArcaneStrike.API
 {
     public class ArcaneStrikeAPI
     {
+        // 存储光源
+        private static List<Light> lights = new List<Light>();
+
         // 存储全部模型
         public static List<Primitive> allPrimitiveModel = new List<Primitive>();
 
@@ -25,7 +30,7 @@ namespace ArcaneStrike.API
             Vector3 position = new Vector3(x, y, z);
 
             // 颜色
-            Color color = GetConfigColor();
+            Color color = GetConfigColor(MainClass.Instance.Config.MagicArrayColor);
 
             float halfWidth = lineWidth * 0.5f;
 
@@ -34,6 +39,32 @@ namespace ArcaneStrike.API
             float cot36 = 1f / Mathf.Tan(36f * Mathf.Deg2Rad);
 
             float radius = (width * scale) - (halfWidth / Mathf.Sin(18f * Mathf.Deg2Rad));
+
+            // 创建下方光源
+            Light PentagramDownLight = Light.Create(
+                new Vector3(x, y - 5f, + z),
+                Vector3.zero, Vector3.zero,
+                true,
+                Color.white);
+
+            PentagramDownLight.Color = GetConfigColor(MainClass.Instance.Config.LightsColor);
+            PentagramDownLight.Range = MainClass.Instance.Config.LightsRange;
+            PentagramDownLight.Intensity = MainClass.Instance.Config.LightsIntensity;
+
+            lights.Add(PentagramDownLight);
+
+            // 创建上方光源
+            Light PentagramTopLight = Light.Create(
+                new Vector3(x, y + 5f, +z),
+                Vector3.zero, Vector3.zero,
+                true,
+                Color.white);
+
+            PentagramTopLight.Color = GetConfigColor(MainClass.Instance.Config.LightsColor);
+            PentagramTopLight.Range = MainClass.Instance.Config.LightsRange;
+            PentagramTopLight.Intensity = MainClass.Instance.Config.LightsIntensity;
+
+            lights.Add(PentagramTopLight);
 
             Vector3[] points = new Vector3[5];
 
@@ -129,7 +160,7 @@ namespace ArcaneStrike.API
             Vector3 position = new Vector3(x, y, z);
 
             // 颜色
-            Color color = GetConfigColor();
+            Color color = GetConfigColor(MainClass.Instance.Config.MagicArrayColor);
 
             float halfWidth = lineWidth * 0.5f;
 
@@ -227,20 +258,26 @@ namespace ArcaneStrike.API
             }
         }
 
-        public static void RemoveAllPrimitive()
+        public static void RemoveArcaneStrike()
         {
             foreach (Primitive primitive in allPrimitiveModel)
             {
                 primitive.Destroy();
             }
 
+            foreach (Light light in lights)
+            {
+                light.Destroy();
+            }
+
             allPrimitiveModel.Clear();
+            lights.Clear();
         }
 
-        public static Color GetConfigColor()
+        public static Color GetConfigColor(string config)
         {
             // 尝试转换字符串颜色
-            if (!(ColorUtility.TryParseHtmlString(MainClass.Instance.Config.MagicArrayColor, out Color c)))
+            if (!(ColorUtility.TryParseHtmlString(config, out Color c)))
             {
                 // 转换失败时用白色兜底
                 c = Color.white;
