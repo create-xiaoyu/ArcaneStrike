@@ -111,11 +111,6 @@ namespace ArcaneStrike.API
             Animation.RunRuneAnimation(runes2, 10f, pos, 2f, 100);
             Animation.RunRuneAnimation(runes3, 10f, pos, 2f, 100);
             Animation.RunRuneAnimation(runes4, 10f, pos, 2f, 100);
-            Animation.RunLightOrbitAnimation(
-                new List<Light> { DownLight, TopLight },
-                20f,
-                pos,
-                Vector3.forward);
         }
 
         public static void GenOutsideMagicArray()
