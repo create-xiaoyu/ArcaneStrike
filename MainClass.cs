@@ -10,6 +10,9 @@ namespace ArcaneStrike
         public override string Author => "create_xiaoyu"; // 插件作者
         public override System.Version Version => Assembly.GetExecutingAssembly().GetName().Version; // 插件版本
 
+        private static readonly MainClass Singleton = new MainClass(); // 创建插件单例对象
+        public static MainClass Instance => Singleton; // 获取插件单例对象
+
         public override void OnEnabled() // 插件启用
         {
             Log.Info("插件已加载");
