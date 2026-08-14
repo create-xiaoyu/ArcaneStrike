@@ -95,7 +95,7 @@ namespace ArcaneStrike.API
 
         public static void GenOutsideMagicArray()
         {
-            ArcaneStrikeAPI.GenPentagram(
+            List<Primitive> pentagram1 = ArcaneStrikeAPI.GenPentagram(
                 MainClass.Instance.Config.MagicArrayPositionX + 28f,
                 MainClass.Instance.Config.MagicArrayPositionY,
                 MainClass.Instance.Config.MagicArrayPositionZ,
@@ -104,7 +104,7 @@ namespace ArcaneStrike.API
                 MainClass.Instance.Config.MagicArrayLineThickness
                 );
 
-            ArcaneStrikeAPI.GenPentagram(
+            List<Primitive> pentagram2 = ArcaneStrikeAPI.GenPentagram(
                 MainClass.Instance.Config.MagicArrayPositionX - 28f,
                 MainClass.Instance.Config.MagicArrayPositionY,
                 MainClass.Instance.Config.MagicArrayPositionZ,
@@ -113,7 +113,7 @@ namespace ArcaneStrike.API
                 MainClass.Instance.Config.MagicArrayLineThickness
                 );
 
-            ArcaneStrikeAPI.GenPentagram(
+            List<Primitive> pentagram3 = ArcaneStrikeAPI.GenPentagram(
                 MainClass.Instance.Config.MagicArrayPositionX,
                 MainClass.Instance.Config.MagicArrayPositionY,
                 MainClass.Instance.Config.MagicArrayPositionZ + 28f,
@@ -122,7 +122,7 @@ namespace ArcaneStrike.API
                 MainClass.Instance.Config.MagicArrayLineThickness
                 );
 
-            ArcaneStrikeAPI.GenPentagram(
+            List<Primitive> pentagram4 = ArcaneStrikeAPI.GenPentagram(
                 MainClass.Instance.Config.MagicArrayPositionX,
                 MainClass.Instance.Config.MagicArrayPositionY,
                 MainClass.Instance.Config.MagicArrayPositionZ - 28f,
@@ -141,7 +141,7 @@ namespace ArcaneStrike.API
                 100
                 );
 
-            ArcaneStrikeAPI.GenCircle(
+            List<Primitive> circle1 = ArcaneStrikeAPI.GenCircle(
                 MainClass.Instance.Config.MagicArrayPositionX + 28,
                 MainClass.Instance.Config.MagicArrayPositionY,
                 MainClass.Instance.Config.MagicArrayPositionZ,
@@ -151,7 +151,7 @@ namespace ArcaneStrike.API
                 100
                 );
 
-            ArcaneStrikeAPI.GenCircle(
+            List<Primitive> circle2 = ArcaneStrikeAPI.GenCircle(
                 MainClass.Instance.Config.MagicArrayPositionX - 28,
                 MainClass.Instance.Config.MagicArrayPositionY,
                 MainClass.Instance.Config.MagicArrayPositionZ,
@@ -161,7 +161,7 @@ namespace ArcaneStrike.API
                 100
                 );
 
-            ArcaneStrikeAPI.GenCircle(
+            List<Primitive> circle3 = ArcaneStrikeAPI.GenCircle(
                 MainClass.Instance.Config.MagicArrayPositionX,
                 MainClass.Instance.Config.MagicArrayPositionY,
                 MainClass.Instance.Config.MagicArrayPositionZ + 28,
@@ -171,7 +171,7 @@ namespace ArcaneStrike.API
                 100
                 );
 
-            ArcaneStrikeAPI.GenCircle(
+            List<Primitive> circle4 = ArcaneStrikeAPI.GenCircle(
                 MainClass.Instance.Config.MagicArrayPositionX,
                 MainClass.Instance.Config.MagicArrayPositionY,
                 MainClass.Instance.Config.MagicArrayPositionZ - 28,
@@ -230,6 +230,21 @@ namespace ArcaneStrike.API
             //    MainClass.Instance.Config.MagicArrayLineThickness,
             //    100
             //    );
+
+            Vector3 pos = new Vector3(
+                MainClass.Instance.Config.MagicArrayPositionX,
+                MainClass.Instance.Config.MagicArrayPositionY,
+                MainClass.Instance.Config.MagicArrayPositionZ
+                );
+
+            Animation.RunRotateAnimation(pentagram1, 20f, 50f, pos);
+            Animation.RunRotateAnimation(pentagram2, 20f, 50f, pos);
+            Animation.RunRotateAnimation(pentagram3, 20f, 50f, pos);
+            Animation.RunRotateAnimation(pentagram4, 20f, 50f, pos);
+            Animation.RunRotateAnimation(circle1, 20f, 50f, pos);
+            Animation.RunRotateAnimation(circle2, 20f, 50f, pos);
+            Animation.RunRotateAnimation(circle3, 20f, 50f, pos);
+            Animation.RunRotateAnimation(circle4, 20f, 50f, pos);
         }
     }
 }
