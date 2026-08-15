@@ -1,7 +1,9 @@
 ﻿using AdminToys;
+using ArcaneStrike.API.Audio;
 using Exiled.API.Features.Toys;
 using System.Collections.Generic;
 using UnityEngine;
+using Exiled.API.Features;
 
 using Light = Exiled.API.Features.Toys.Light;
 using Random = UnityEngine.Random;
@@ -443,6 +445,9 @@ namespace ArcaneStrike.API
             allPrimitiveModel.Clear();
             lights.Clear();
             runeGroupByPrimitive.Clear();
+            Map.ChangeLightsColor(Color.clear);
+
+            AudioManager.StopAll();
         }
 
         internal static List<List<Primitive>> GetRuneGroups(List<Primitive> primitives)

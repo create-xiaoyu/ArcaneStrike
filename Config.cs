@@ -39,5 +39,17 @@ namespace ArcaneStrike
 
         [Description("光源强度")]
         public float LightsIntensity { get; set; } = 90000f;
+
+        [Description("播放的音频")]
+        public string AudioFile { get; set; } = "music.mp3";
+
+        [Description("播放的 CASSIE 播报")]
+        public string CASSIEAudio { get; set; } = "CASSIE.mp3";
+
+        [Description("是否播放 CASSIE 音频")]
+        public bool CASSIEEnable { get; set; } = true;
+
+        [Description("是否播放音频")]
+        public bool AudioEnable { get; set; } = true;
     }
 }

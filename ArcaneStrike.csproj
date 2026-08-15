@@ -74,6 +74,14 @@
     <Reference Include="NorthwoodLib, Version=1.4.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>packages\ExMod.Exiled.9.14.2\lib\net48\NorthwoodLib.dll</HintPath>
     </Reference>
+    <Reference Include="NLayer, Version=1.16.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>lib\NLayer.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="NVorbis, Version=0.8.5.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>lib\NVorbis.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Pooling">
       <HintPath>..\Managed\Pooling.dll</HintPath>
     </Reference>
@@ -105,6 +113,12 @@
   <ItemGroup>
     <Compile Include="API\Animation.cs" />
     <Compile Include="API\ArcaneStrikeAPI.cs" />
+    <Compile Include="API\Audio\AudioFileDecoder.cs" />
+    <Compile Include="API\Audio\EmbeddedDependencyLoader.cs" />
+    <Compile Include="API\Audio\AudioManager.cs" />
+    <Compile Include="API\Audio\AudioPlayback.cs" />
+    <Compile Include="API\Audio\AudioPlaybackOptions.cs" />
+    <Compile Include="API\Audio\DecodedAudio.cs" />
     <Compile Include="API\Spawn.cs" />
     <Compile Include="ArcaneStrikeCommand.cs" />
     <Compile Include="Config.cs" />
@@ -113,8 +127,18 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="lib\NLayer.dll">
+      <LogicalName>ArcaneStrike.Dependencies.NLayer.dll</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="lib\NVorbis.dll">
+      <LogicalName>ArcaneStrike.Dependencies.NVorbis.dll</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="API\Audio\README.md" />
+    <None Include="lib\NLayer.LICENSE.txt" />
+    <None Include="lib\NVorbis.LICENSE.txt" />
     <None Include="packages.config" />
   </ItemGroup>
-  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

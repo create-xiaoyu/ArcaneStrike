@@ -6,6 +6,7 @@ using MEC;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using ArcaneStrike.API.Audio;
 using Light = Exiled.API.Features.Toys.Light;
 
 namespace ArcaneStrike.API
@@ -26,8 +27,24 @@ namespace ArcaneStrike.API
 
             Map.ChangeLightsColor(new Color(1f, 0.02f, 0.02f, 1f));
 
-            isDeploymentRunning = true;
-            deploymentHandle = Timing.RunCoroutine(DeployMagicArray());
+            
+            if (MainClass.Instance.Config.CASSIEEnable)
+            {
+                AudioManager.PlayAsync(MainClass.Instance.Config.CASSIEAudio);
+            }
+
+            if (MainClass.Instance.Config.AudioEnable)
+            {
+                AudioManager.PlayAsync(MainClass.Instance.Config.AudioFile);
+            }
+
+            Map.Broadcast(10, "<color=red>站点恢复失败</color> —— <color=red>终焉协议已启动</color>。\n<color=red>本设施的地下区域将在倒计时 90 秒后自毁</color>。", shouldClearPrevious: true);
+
+            Timing.CallDelayed(5f, () =>
+            {
+                isDeploymentRunning = true;
+                deploymentHandle = Timing.RunCoroutine(DeployMagicArray());
+            });
             return true;
         }
 
@@ -35,6 +52,7 @@ namespace ArcaneStrike.API
         {
             isDeploymentRunning = false;
             Animation.StopPersistentAnimations();
+            AudioManager.StopAll();
 
             if (deploymentHandle.IsValid)
             {
@@ -122,8 +140,6 @@ namespace ArcaneStrike.API
 
             foreach (Player player in Player.List)
             {
-                if (player.IsSpectatable) continue;
-
                 // 白屏
                 player.EnableEffect(EffectType.Flashed, 3f, true);
 
@@ -391,6 +407,11 @@ namespace ArcaneStrike.API
             if (!isDeploymentRunning)
             {
                 yield break;
+            }
+
+            foreach (Player player in Player.List)
+            {
+                player.Kill(DamageType.Custom);
             }
 
             DestroyTemporary(beam);
